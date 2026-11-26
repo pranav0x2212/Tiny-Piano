@@ -32,7 +32,7 @@ Set the clock to 1 MHz and reset the design. Hold one of the inputs high:
 | ui[4] | G4 | 391.8 | G |
 | ui[5] | A4 | 440.1 | A |
 | ui[6] | B4 | 494.1 | b |
-| ui[7] | C5 | 523.0 | C |
+| ui[7] | C5 | 523.0 | c |
 
 The note plays while the key is held. With no key held, the audio output is low and the display is blank.
 

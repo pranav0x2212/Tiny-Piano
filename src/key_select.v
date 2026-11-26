@@ -4,19 +4,34 @@ module key_select (
     input  wire       clk,
     input  wire       rst_n,
     input  wire [7:0] keys,
-    output wire [2:0] note,
-    output wire       playing
+    output reg  [2:0] note,
+    output reg        playing
 );
-    
-    assign playing = |keys;
-    
-    assign note = keys[0] ? 3'b111 : // High C
-                  keys[1] ? 3'b110 : // B
-                  keys[2] ? 3'b101 : // A
-                  keys[3] ? 3'b100 : // G
-                  keys[4] ? 3'b011 : // F
-                  keys[5] ? 3'b010 : // E
-                  keys[6] ? 3'b001 : // D
-                            3'b000 ; // C
+
+    reg [7:0] sync0, sync1;
+
+    wire [2:0] pick = sync1[0] ? 3'd0 :
+                      sync1[1] ? 3'd1 :
+                      sync1[2] ? 3'd2 :
+                      sync1[3] ? 3'd3 :
+                      sync1[4] ? 3'd4 :
+                      sync1[5] ? 3'd5 :
+                      sync1[6] ? 3'd6 :
+                                 3'd7 ;
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            sync0   <= 8'd0;
+            sync1   <= 8'd0;
+            note    <= 3'd0;
+            playing <= 1'b0;
+        end else begin
+            sync0   <= keys;
+            sync1   <= sync0;
+            playing <= |sync1;
+            if (!playing || !sync1[note])
+                note <= pick;
+        end
+    end
 
 endmodule
